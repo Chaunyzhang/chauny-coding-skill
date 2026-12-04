@@ -68,6 +68,10 @@ Review sensor：修改一条业务规则是否触及多个独立 authority；新
 
 这些是 smell，不单独自动 FAIL；只有能指出责任泄漏、双权威或依赖腐化时升级为 Finding。
 
+进程入口（composition root）：入口只创建对象、组装、管理生命周期、把请求转交给登记的处理者。业务流程留在入口里，会让每次接线都改同一个大函数，流程无法单测，并行施工反复冲突。审查时以实测判断：近几次新增能力有多少改了入口里的流程代码；行数增长本身不是 Finding。修法是把流程搬回所属模块（只搬不改行为，现有测试原样通过即证明），不另建一层「协调器」抽象，不为减行数机械拆文件。
+
+拆与合的判断只用可实测的变更局部性（一类变化要改几处、改到谁的模块），同一结构问题前后给出的结论必须用同一把尺，避免「拆了说难管、合了说难扩」的来回反复。
+
 ## 7. State Mutation & Side-effect Ownership
 
 核心 state 有明确 mutation owner；其他模块通过 owner public capability 请求变化，不直接写其数据表、内部 cache/state container 或触发私有 lifecycle transition。
